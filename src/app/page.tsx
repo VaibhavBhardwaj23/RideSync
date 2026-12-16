@@ -54,6 +54,18 @@ export default function Home() {
   const stopped = riders.filter((rider) => rider.status === "stopped").length;
 
   //
+  const activeRiders = riders.filter(
+    (rider) => rider.status === "riding",
+  ).length;
+
+  const totalDistance = riders.reduce(
+    (total, rider) => total + rider.distanceKm,
+    0,
+  );
+
+  const needsAttention = disconnected + stopped;
+  //
+
   function handleRideNameChange(event: ChangeEvent<HTMLInputElement>) {
     setRideName(event.target.value);
   }
@@ -265,31 +277,32 @@ export default function Home() {
               {[
                 {
                   label: "Active riders",
-                  value: "04",
-                  note: "In this ride",
+                  value: String(activeRiders).padStart(2, "0"),
+                  note: "Currently riding",
                   icon: Users,
                 },
                 {
-                  label: "Ride distance",
-                  value: "42.8",
+                  label: "Combined distance",
+                  value: totalDistance.toFixed(1),
                   unit: "km",
-                  note: "Captain's distance",
+                  note: "Total rider distance",
                   icon: Gauge,
                 },
                 {
                   label: "Need attention",
-                  value: String(disconnected + stopped).padStart(2, "0"),
+                  value: String(needsAttention).padStart(2, "0"),
                   note: "Stopped or disconnected",
                   icon: ArrowDownRight,
                 },
                 {
                   label: "Ride status",
-                  value: "Live",
-                  note: "Simulated session",
+                  value: selectedRide.status === "active" ? "Live" : "Upcoming",
+                  note: "Current ride status",
                   icon: Radio,
                 },
               ].map((stat) => {
                 const Icon = stat.icon;
+
                 return (
                   <div
                     key={stat.label}
@@ -301,16 +314,19 @@ export default function Home() {
                       </span>
                       <Icon size={17} className="text-[#a0ab91]" />
                     </div>
+
                     <div className="mt-4 flex items-baseline gap-1.5">
                       <span className="text-2xl font-semibold tracking-tight sm:text-3xl">
                         {stat.value}
                       </span>
+
                       {"unit" in stat && (
                         <span className="text-xs text-[#929a9a]">
                           {stat.unit}
                         </span>
                       )}
                     </div>
+
                     <div className="mt-2 text-[11px] text-[#747e7e] sm:text-xs">
                       {stat.note}
                     </div>
@@ -383,7 +399,7 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="h-[350px] sm:h-[440px]">
-                  <MapLoader />
+                  <MapLoader riders={riders} />
                 </div>
                 <div className="flex items-center justify-between gap-3 border-t border-[#272d30] px-4 py-3 text-[11px] text-[#7e8787] sm:px-5">
                   <span className="flex items-center gap-2">

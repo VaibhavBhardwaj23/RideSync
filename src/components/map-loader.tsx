@@ -2,6 +2,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { Rider } from "../lib/type";
+
+interface MapLoaderProps {
+  riders: Rider[];
+}
 
 const RideMap = dynamic(() => import("./ride-map"), {
   ssr: false,
@@ -12,6 +17,6 @@ const RideMap = dynamic(() => import("./ride-map"), {
   ),
 });
 
-export default function MapLoader() {
-  return <RideMap />;
+export default function MapLoader({ riders }: MapLoaderProps) {
+  return <RideMap riders={riders} />;
 }

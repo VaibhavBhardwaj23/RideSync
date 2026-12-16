@@ -11,25 +11,34 @@ import {
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
-import { activeRide } from "@/lib/mock-data";
+import type { Rider } from "../lib/type"
 
-const route = [
+interface RideMapProps {
+  riders: Rider[];
+}
+
+const route: [number, number][] = [
   [30.946, 77.071],
   [30.940, 77.066],
   [30.914, 77.040],
   [30.901, 77.025],
-] as [number, number][];
+];
 
-function FitRiders() {
+function FitRiders({ riders }: RideMapProps) {
   const map = useMap();
 
   useEffect(() => {
-    const bounds = L.latLngBounds(
-      activeRide.riders.map((rider) => rider.position)
-    );
+    if (riders.length > 0) {
+      const bounds = L.latLngBounds(
+        riders.map((rider) => rider.position),
+      );
 
-    map.fitBounds(bounds, { padding: [55, 55] });
-  }, [map]);
+      map.fitBounds(bounds, { padding: [55, 55] });
+    } else {
+      // No rider coordinates available yet.
+      map.setView([20.5937, 78.9629], 5);
+    }
+  }, [map, riders]);
 
   return null;
 }
@@ -43,11 +52,11 @@ function makeIcon(initials: string, stopped: boolean) {
   });
 }
 
-export default function RideMap() {
+export default function RideMap({ riders }: RideMapProps) {
   return (
     <MapContainer
-      center={[30.92, 77.05]}
-      zoom={12}
+      center={[20.5937, 78.9629]}
+      zoom={5}
       scrollWheelZoom
       className="h-full w-full"
     >
@@ -56,24 +65,26 @@ export default function RideMap() {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
-      <FitRiders />
+      <FitRiders riders={riders} />
 
-      <Polyline
-        positions={route}
-        pathOptions={{
-          color: "#7a9c38",
-          weight: 4,
-          opacity: 0.85,
-        }}
-      />
+      {riders.length > 0 && (
+        <Polyline
+          positions={route}
+          pathOptions={{
+            color: "#7a9c38",
+            weight: 4,
+            opacity: 0.85,
+          }}
+        />
+      )}
 
-      {activeRide.riders.map((rider) => (
+      {riders.map((rider) => (
         <Marker
           key={rider.id}
           position={rider.position}
           icon={makeIcon(
             rider.initials,
-            rider.status === "stopped"
+            rider.status === "stopped",
           )}
         >
           <Popup>
